@@ -33,6 +33,8 @@
     uniform float ambient;
     uniform vec2 fogRange;
     uniform float shininess;
+    uniform float vignette;
+    uniform vec2 viewportSize;
     varying vec3 worldNormal;
     varying vec3 worldPosition;
     varying vec2 texcoord;
@@ -48,7 +50,9 @@
       vec3 lit = base * (vec3(ambient) + lightColor * (1.0 - ambient) * diffuse)
                  + lightColor * specular;
       float fog = smoothstep(fogRange.x, fogRange.y, length(toEye));
-      gl_FragColor = vec4(mix(lit, skyColor, fog), 1.0);
+      vec2 screen = gl_FragCoord.xy / viewportSize * 2.0 - 1.0;
+      float edge = smoothstep(0.35, 1.4, length(screen));
+      gl_FragColor = vec4(mix(lit, skyColor, fog) * (1.0 - vignette * edge), 1.0);
     }`;
 
   const normalize = v => {
@@ -98,7 +102,7 @@
       for (const shader of shaders) gl.deleteShader(shader);
       if (!gl.getProgramParameter(this.program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(this.program));
       this.attributes = ['position', 'normal', 'uv'].map(name => gl.getAttribLocation(this.program, name));
-      this.uniforms = Object.fromEntries(['projectionView','offset','scale','yaw','surface','tint','light','eye','skyColor','lightColor','ambient','fogRange','shininess']
+      this.uniforms = Object.fromEntries(['projectionView','offset','scale','yaw','surface','tint','light','eye','skyColor','lightColor','ambient','fogRange','shininess','vignette','viewportSize']
         .map(name => [name, gl.getUniformLocation(this.program, name)]));
       gl.enable(gl.DEPTH_TEST);
     }
@@ -168,7 +172,7 @@
 
     begin({
       eye, target, sky, light = [-.4,.8,.6], lightColor = [1,1,1],
-      ambient = .44, fog = [60,120], fov = 2 * Math.PI / 7, near = .1, far = 60
+      ambient = .44, fog = [60,120], vignette = 0, fov = 2 * Math.PI / 7, near = .1, far = 60
     }) {
       if (!(fov > 0 && fov < Math.PI && near > 0 && far > near && fog[1] > fog[0])) {
         throw new RangeError('Invalid camera or fog range.');
@@ -184,6 +188,8 @@
       gl.uniform3fv(u.lightColor, lightColor);
       gl.uniform1f(u.ambient, ambient);
       gl.uniform2fv(u.fogRange, fog);
+      gl.uniform1f(u.vignette, vignette);
+      gl.uniform2f(u.viewportSize, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform3fv(u.light, normalize(light));
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform1i(u.surface, 0);

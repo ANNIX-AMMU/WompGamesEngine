@@ -1,9 +1,12 @@
-import { Scene, createRenderer } from './sdk.js';
+import { Scene, createRenderer, applyGraphicsPreset, graphicsPresets } from './sdk.js';
 import { createHumanoidKit, humanoidNames } from './humanoids.js';
 
 const canvas = document.querySelector('#humanoid-canvas');
 const picker = document.querySelector('#humanoid-picker');
 const orbit = document.querySelector('#humanoid-orbit');
+const quality = document.querySelector('#humanoid-quality');
+for (const name of Object.keys(graphicsPresets)) quality.add(new Option(name));
+quality.value = 'High';
 for (const name of humanoidNames) picker.add(new Option(name));
 
 try {
@@ -23,6 +26,16 @@ try {
   }
   picker.addEventListener('change', select);
   orbit.addEventListener('input', render);
+  quality.addEventListener('change', () => {
+    const status = document.querySelector('#humanoid-status');
+    try {
+      applyGraphicsPreset(renderer, scene, quality.value, {width: 640, height: 440});
+      render();
+      status.textContent = canvas.width + ' × ' + canvas.height;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
   select();
 } catch (error) {
   document.querySelector('#humanoid-status').textContent = error.message;

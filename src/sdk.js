@@ -41,3 +41,19 @@ export function createRenderer(canvas, {width = HD.width, height = HD.height} = 
     throw error;
   }
 }
+
+export const graphicsPresets = Object.freeze({
+  Low: Object.freeze({scale: .5, ambient: .58, vignette: 0}),
+  Medium: Object.freeze({scale: .75, ambient: .50, vignette: 0}),
+  High: Object.freeze({scale: 1, ambient: .44, vignette: 0}),
+  Ultra: Object.freeze({scale: 1.5, ambient: .39, vignette: 0}),
+  Cinematic: Object.freeze({scale: 2, ambient: .31, vignette: .35})
+});
+
+export function applyGraphicsPreset(renderer, scene, name, base = HD) {
+  const preset = Object.hasOwn(graphicsPresets, name) && graphicsPresets[name];
+  if (!preset) throw new RangeError('Unknown graphics preset.');
+  renderer.resize(Math.round(base.width * preset.scale), Math.round(base.height * preset.scale));
+  scene.view.ambient = preset.ambient;
+  scene.view.vignette = preset.vignette;
+}

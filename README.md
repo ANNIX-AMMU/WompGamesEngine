@@ -130,3 +130,9 @@ The **Human female skeleton** preset is a static, anatomy-inspired game
 model with a skull and jaw, vertebrae, rib cage, pelvis, and separate limb,
 hand, and foot bones. Inspect it using the same model viewer and orbit
 control, or add it to a scene by name with the humanoid kit.
+
+The model viewer offers **Low**, **Medium**, **High**, **Ultra**, and
+**Cinematic** graphics. The presets adjust framebuffer resolution and
+ambient lighting. Cinematic adds a vignette. Use
+`applyGraphicsPreset(renderer, scene, name, baseResolution)` from
+`src/sdk.js` to apply one in a game.
