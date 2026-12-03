@@ -106,3 +106,10 @@ input and `moveBody(body, dx, dz, obstacles)` for X/Z collision and wall
 sliding. The orange obstacle is a working example. Bodies use center
 coordinates and half-extents. The collision module is designed for
 axis-aligned obstacles.
+
+### Gameplay loop
+
+The starter is a 30-second timed collection game. Its fixed-step update
+moves the player, checks obstacles, and collects sparks. The
+`CollectionRound` core handles time, unique pickups, victory, timeout,
+and reset independently of WebGL. Replay restores the player and pickups.

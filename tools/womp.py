@@ -22,7 +22,9 @@ canvas { width: 100%; height: auto; display: block; }
 </head>
 <body>
 <h1 id="title"></h1>
-<p id="status" role="status">Move with the arrow keys or WASD.</p>
+<p id="status" role="status">Collect all three sparks before time runs out. Move with WASD or the arrow keys.</p>
+<p id="round"></p>
+<button id="replay" type="button" hidden>Play again</button>
 <canvas aria-label="3D game"></canvas>
 <script type="module" src="./src/game.js"></script>
 </body>
@@ -30,7 +32,8 @@ canvas { width: 100%; height: auto; display: block; }
 """
 
 GAME = """import { Engine } from './womp/engine.js';
-import { moveBody } from './womp/collision.js';
+import { CollectionRound } from './womp/round.js';
+import { moveBody, overlaps } from './womp/collision.js';
 import { Scene, boxModel, createRenderer } from './womp/sdk.js';
 
 async function start() {
@@ -50,9 +53,41 @@ async function start() {
   const body = { x: 0, z: 0, halfWidth: .5, halfDepth: .5 };
   const obstacles = [{ x: 2, z: 0, halfWidth: .45, halfDepth: 1.1 }];
   scene.add(mesh, white, { offset: [2, 0, 0], scale: [.9, 1, 2.2], tint: [.9, .5, .25] });
+  const targets = [[-2, 0], [0, -2], [3.4, 1.9]];
+  const pickups = targets.map(([x, z]) => ({
+    x, z, halfWidth: .3, halfDepth: .3,
+    options: { offset: [x, .06, z], scale: [.35, .35, .35], yaw: .7, tint: [1, .87, .25] }
+  }));
+  const round = new CollectionRound(pickups.length, 30);
+  const readout = document.querySelector('#round');
+  const replay = document.querySelector('#replay');
+  function updateReadout() {
+    const result = round.state === 'won' ? 'Round complete' :
+      round.state === 'lost' ? 'Time ran out' : Math.ceil(round.remaining) + ' seconds left';
+    const label = round.collected.size + '/' + round.targets + ' sparks · ' + result;
+    if (readout.textContent !== label) readout.textContent = label;
+    replay.hidden = round.state === 'playing';
+  }
+  function reset() {
+    round.reset();
+    body.x = body.z = player.offset[0] = player.offset[2] = player.yaw = 0;
+    for (const pickup of pickups) {
+      if (pickup.object) scene.remove(pickup.object);
+      pickup.object = scene.add(mesh, white, pickup.options);
+    }
+    updateReadout();
+  }
+  replay.addEventListener('click', reset);
+  reset();
   const clamp = value => Math.max(-4, Math.min(4, value));
   const engine = new Engine({
     update(dt, keys) {
+      if (round.state !== 'playing' || document.hidden) return;
+      round.tick(dt);
+      if (round.state !== 'playing') {
+        updateReadout();
+        return;
+      }
       const { x, z } = keys.movement();
       moveBody(body, x * 3 * dt, z * 3 * dt, obstacles);
       body.x = clamp(body.x);
@@ -60,6 +95,10 @@ async function start() {
       player.offset[0] = body.x;
       player.offset[2] = body.z;
       if (x || z) player.yaw = Math.atan2(x, z);
+      pickups.forEach((pickup, index) => {
+        if (overlaps(body, pickup) && round.collect(index)) scene.remove(pickup.object);
+      });
+      updateReadout();
     },
     render() { scene.render(renderer); }
   });
@@ -95,7 +134,7 @@ def init(project, title):
     project.mkdir(parents=True)
     (project / "src/womp").mkdir(parents=True)
     (project / "assets").mkdir()
-    for module in (*BASE_MODULES, "collision.js"):
+    for module in (*BASE_MODULES, "collision.js", "round.js"):
         shutil.copyfile(ENGINE / module, project / "src/womp" / module)
     (project / "womp.json").write_text(json.dumps(
         {"schema": 1, "title": title, "width": 1280, "height": 720}, indent=2
