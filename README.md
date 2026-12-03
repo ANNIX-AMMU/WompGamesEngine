@@ -51,3 +51,31 @@ with a camera eye and target plus sky and directional light colors, then
 `draw` each mesh with its translation, scale, tint and yaw. The scene picker
 demonstrates rendering the Ember Road environments. The native Vulkan DLL
 continues to expose its cube renderer as a separate backend.
+
+### Graphics SDK
+
+The HD scene renders at 1280 × 720 (921,600 pixels). The canvas can scale
+to fit the page while retaining that internal resolution. Import the SDK
+from `src/sdk.js` in a browser JavaScript module:
+
+```js
+import { Scene, boxModel, createRenderer } from './src/sdk.js';
+
+const renderer = createRenderer(document.querySelector('canvas'));
+const scene = new Scene({ eye: [4, 3, 6], fog: [8, 24] });
+const mesh = renderer.loadMesh(boxModel());
+const texture = renderer.createTexture(1, 1, new Uint8Array([255, 255, 255, 255]));
+const cube = scene.add(mesh, texture, { tint: [.3, .7, 1], shininess: 32 });
+scene.render(renderer);
+
+// Later, update the scene object and render again.
+cube.yaw = Math.PI / 4;
+scene.render(renderer);
+```
+
+Use `renderer.resize(width, height)` to change the render resolution.
+The scene supports configurable field of view, clipping distances,
+ambient lighting, directional light color, and distance fog. Remove objects
+with `scene.remove`. Release resources when they are no longer used with
+`releaseMesh`, `releaseTexture`, or `dispose` to release everything owned
+by the renderer. Meshes and textures belong to the renderer that created them.

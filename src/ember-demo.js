@@ -1,3 +1,5 @@
+import {Scene, createRenderer, boxModel} from './sdk.js';
+
 (function (root) {
   'use strict';
   const grass = [.34,.52,.32], leaf = [.29,.55,.35], wood = [.54,.35,.22];
@@ -55,9 +57,8 @@
 
   class EmberScenes {
     constructor(canvas) {
-      const {Renderer, boxModel} = root.WompGraphics;
       this.canvas = canvas;
-      this.renderer = new Renderer(canvas);
+      this.renderer = createRenderer(canvas);
       this.mesh = this.renderer.loadMesh(boxModel());
       this.texture = this.renderer.createTexture(2, 2, new Uint8Array([
         255,255,245,255, 192,194,184,255, 219,217,208,255, 240,235,228,255
@@ -67,8 +68,12 @@
     render(name) {
       const [sky, objects] = scenes[name] || scenes['Lantern Post'];
       const tight = name === 'Cinder hound' || name === 'Kiln warden';
-      this.renderer.begin({eye: tight ? [3.7,2.5,4.5] : [4.9,3.55,6.5], target: [0,.65,-.45], sky});
-      for (const object of objects) this.renderer.draw(this.mesh, this.texture, object);
+      const scene = new Scene({
+        eye: tight ? [3.7,2.5,4.5] : [4.9,3.55,6.5],
+        target: [0,.65,-.45], sky, fog: [5,17], lightColor: [1,.88,.74]
+      });
+      for (const object of objects) scene.add(this.mesh, this.texture, object);
+      scene.render(this.renderer);
       this.canvas.setAttribute('aria-label', '3D illustration of ' + name);
     }
   }

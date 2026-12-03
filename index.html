@@ -24,8 +24,8 @@ button { padding: 12px 18px; border: 0; border-radius: 8px; background: #b4f3b5;
 <section><h2>Canvas 2D</h2><canvas id="flat" width="400" height="260" aria-label="Moving square demo"></canvas></section>
 <section><h2>WebGL 3D</h2><canvas id="solid" width="400" height="260" aria-label="Rotating cube demo"></canvas><p id="status" role="status" hidden></p></section>
 <section>
-<h2>Lit and textured scene</h2>
-<canvas id="ember-demo" width="400" height="260" aria-label="Ember Road environment"></canvas>
+<h2>HD graphics scene</h2>
+<canvas id="ember-demo" width="1280" height="720" aria-label="Ember Road environment"></canvas>
 <p><label for="ember-location">Location</label>
 <select id="ember-location"><option>Lantern Post</option><option>Cinder hound</option><option>Kiln warden</option></select></p>
 <p id="ember-status" role="status"></p>
@@ -33,8 +33,7 @@ button { padding: 12px 18px; border: 0; border-radius: 8px; background: #b4f3b5;
 </div>
 <p><button id="pause" type="button">Pause demos</button></p>
 </main>
-<script src="./src/graphics.js"></script>
-<script src="./src/ember-demo.js"></script>
+<script type="module" src="./src/ember-demo.js"></script>
 <script type="module" src="./src/demo.js"></script>
 </body>
 </html>
