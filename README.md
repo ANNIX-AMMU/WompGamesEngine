@@ -100,3 +100,9 @@ to a static web host.
 
 This workflow exports browser games. The separately built Vulkan DLL exposes
 a native rendering API for host applications.
+
+The starter uses `Keyboard.movement()` for normalized WASD and arrow-key
+input and `moveBody(body, dx, dz, obstacles)` for X/Z collision and wall
+sliding. The orange obstacle is a working example. Bodies use center
+coordinates and half-extents. The collision module is designed for
+axis-aligned obstacles.

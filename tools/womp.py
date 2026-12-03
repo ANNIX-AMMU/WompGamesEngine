@@ -7,7 +7,7 @@ import shutil
 import sys
 
 ENGINE = Path(__file__).resolve().parents[1] / "src"
-MODULES = ("sdk.js", "graphics.js", "engine.js")
+BASE_MODULES = ("sdk.js", "graphics.js", "engine.js")
 
 HTML = """<!doctype html>
 <html lang="en">
@@ -30,6 +30,7 @@ canvas { width: 100%; height: auto; display: block; }
 """
 
 GAME = """import { Engine } from './womp/engine.js';
+import { moveBody } from './womp/collision.js';
 import { Scene, boxModel, createRenderer } from './womp/sdk.js';
 
 async function start() {
@@ -46,14 +47,18 @@ async function start() {
   const player = scene.add(mesh, white, { tint: [.25, .9, .7] });
   scene.add(mesh, white, { offset: [0, -.7, 0], scale: [9, .2, 9], tint: [.28, .4, .65] });
 
+  const body = { x: 0, z: 0, halfWidth: .5, halfDepth: .5 };
+  const obstacles = [{ x: 2, z: 0, halfWidth: .45, halfDepth: 1.1 }];
+  scene.add(mesh, white, { offset: [2, 0, 0], scale: [.9, 1, 2.2], tint: [.9, .5, .25] });
   const clamp = value => Math.max(-4, Math.min(4, value));
   const engine = new Engine({
     update(dt, keys) {
-      const x = keys.axis('ArrowLeft', 'ArrowRight') + keys.axis('KeyA', 'KeyD');
-      const z = keys.axis('ArrowUp', 'ArrowDown') + keys.axis('KeyW', 'KeyS');
-      const length = Math.max(1, Math.hypot(x, z));
-      player.offset[0] = clamp(player.offset[0] + x * 3 * dt / length);
-      player.offset[2] = clamp(player.offset[2] + z * 3 * dt / length);
+      const { x, z } = keys.movement();
+      moveBody(body, x * 3 * dt, z * 3 * dt, obstacles);
+      body.x = clamp(body.x);
+      body.z = clamp(body.z);
+      player.offset[0] = body.x;
+      player.offset[2] = body.z;
       if (x || z) player.yaw = Math.atan2(x, z);
     },
     render() { scene.render(renderer); }
@@ -77,7 +82,7 @@ def check(project):
     for key in ("width", "height"):
         if type(config.get(key)) is not int or not 1 <= config[key] <= 4096:
             raise ValueError(f"{key} must be an integer in the range 1–4096.")
-    required = ("index.html", "src/game.js", *(f"src/womp/{name}" for name in MODULES))
+    required = ("index.html", "src/game.js", *(f"src/womp/{name}" for name in BASE_MODULES))
     missing = [name for name in required if not (project / name).is_file()]
     if missing:
         raise ValueError("Missing project files: " + ", ".join(missing))
@@ -90,7 +95,7 @@ def init(project, title):
     project.mkdir(parents=True)
     (project / "src/womp").mkdir(parents=True)
     (project / "assets").mkdir()
-    for module in MODULES:
+    for module in (*BASE_MODULES, "collision.js"):
         shutil.copyfile(ENGINE / module, project / "src/womp" / module)
     (project / "womp.json").write_text(json.dumps(
         {"schema": 1, "title": title, "width": 1280, "height": 720}, indent=2

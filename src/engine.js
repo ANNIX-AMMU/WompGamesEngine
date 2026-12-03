@@ -6,6 +6,13 @@ export class Keyboard {
     target.addEventListener('blur', () => this.keys.clear());
   }
 
+  movement() {
+    const x = Math.sign(this.axis('ArrowLeft', 'ArrowRight') + this.axis('KeyA', 'KeyD'));
+    const z = Math.sign(this.axis('ArrowUp', 'ArrowDown') + this.axis('KeyW', 'KeyS'));
+    const length = Math.hypot(x, z) || 1;
+    return {x: x / length, z: z / length};
+  }
+
   axis(negative, positive) {
     return Number(this.keys.has(positive)) - Number(this.keys.has(negative));
   }
