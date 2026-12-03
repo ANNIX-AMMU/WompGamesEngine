@@ -16,3 +16,27 @@ The 3D demo renders a rotating indexed cube with depth testing.
 
 The prototype targets browsers. The 3D renderer currently uses a fixed camera
 and a single-axis mesh rotation.
+
+## Native Vulkan renderer for Windows x64
+
+The DLL records a colored, depth-tested 3D cube into a host application's Vulkan
+render pass. The host owns the Vulkan device, render pass, command submission and
+presentation. Use a subpass with one color attachment, a depth attachment, and
+single-sample rendering.
+
+1. Call `womp_create` with the host device, `vkGetDeviceProcAddr`, and the target render pass.
+2. Inside that subpass, call `womp_draw_cube` with a Vulkan clip-space model-view-projection matrix.
+3. Wait for submissions that use the renderer before calling `womp_destroy`.
+
+To build, install Python 3.11+, Zig 0.14.1, glslangValidator 12, and Vulkan-Headers
+1.3.296. Run this from the repository root:
+
+```sh
+python3 native/build.py --headers /path/to/Vulkan-Headers/include \
+  --revision "$(git rev-parse HEAD)" --out dist/windows-x64
+(cd dist/windows-x64 && sha256sum -c SHA256SUMS)
+```
+
+The output includes the DLL, MinGW import library, C header, and unsigned build
+provenance with the source revision, input and output hashes, and tool versions.
+The DLL has no Vulkan loader dependency at link time.
