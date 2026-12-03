@@ -113,3 +113,15 @@ The starter is a 30-second timed collection game. Its fixed-step update
 moves the player, checks obstacles, and collects sparks. The
 `CollectionRound` core handles time, unique pickups, victory, timeout,
 and reset independently of WebGL. Replay restores the player and pickups.
+
+### Humanoid models
+
+The model viewer lets you switch between human female, human male, vampire
+female, and vampire male presets and orbit the camera. The models are
+stylized 3D meshes. Vampires have pale skin, red eyes, fangs, and a cloak.
+New game projects include `src/womp/humanoids.js`.
+
+Create a kit with `createHumanoidKit(renderer)`, then call
+`kit.add(scene, "Vampire female", [0, 0, 0])`. The call returns a function
+that removes the character from the scene. Models are static and share mesh
+buffers within each kit.

@@ -134,7 +134,7 @@ def init(project, title):
     project.mkdir(parents=True)
     (project / "src/womp").mkdir(parents=True)
     (project / "assets").mkdir()
-    for module in (*BASE_MODULES, "collision.js", "round.js"):
+    for module in (*BASE_MODULES, "collision.js", "round.js", "humanoids.js"):
         shutil.copyfile(ENGINE / module, project / "src/womp" / module)
     (project / "womp.json").write_text(json.dumps(
         {"schema": 1, "title": title, "width": 1280, "height": 720}, indent=2

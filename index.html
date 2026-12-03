@@ -30,10 +30,18 @@ button { padding: 12px 18px; border: 0; border-radius: 8px; background: #b4f3b5;
 <select id="ember-location"><option>Lantern Post</option><option>Cinder hound</option><option>Kiln warden</option></select></p>
 <p id="ember-status" role="status"></p>
 </section>
+<section>
+<h2>Humanoid models</h2>
+<canvas id="humanoid-canvas" width="640" height="440" aria-label="Humanoid model preview"></canvas>
+<p><label for="humanoid-picker">Model</label> <select id="humanoid-picker"></select></p>
+<p><label for="humanoid-orbit">View angle</label> <input id="humanoid-orbit" type="range" min="-180" max="180" value="18"></p>
+<p id="humanoid-status" role="status"></p>
+</section>
 </div>
 <p><button id="pause" type="button">Pause demos</button></p>
 </main>
 <script type="module" src="./src/ember-demo.js"></script>
 <script type="module" src="./src/demo.js"></script>
+<script type="module" src="./src/humanoid-demo.js"></script>
 </body>
 </html>
