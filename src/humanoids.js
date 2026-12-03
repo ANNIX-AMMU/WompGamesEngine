@@ -1,12 +1,10 @@
-import { boxModel } from './sdk.js';
-
 export const humanoidNames = Object.freeze([
   'Human female', 'Human male', 'Vampire female', 'Vampire male', 'Human female skeleton'
 ]);
 
 function sphereModel() {
   const vertices = [], indices = [];
-  const rings = 12, segments = 16;
+  const rings = 24, segments = 32;
   for (let ring = 0; ring <= rings; ring++) {
     const polar = Math.PI * ring / rings;
     for (let segment = 0; segment <= segments; segment++) {
@@ -20,6 +18,34 @@ function sphereModel() {
       const b = a + segments + 1;
       if (ring > 0) indices.push(a, a + 1, b);
       if (ring < rings - 1) indices.push(a + 1, b + 1, b);
+    }
+  }
+  return {vertices, indices};
+}
+
+// Cross sections run from the waist to the collar. Each ring follows the
+// chest depth and shoulder width independently.
+function torsoModel() {
+  const sections = [
+    [-.50,.34,.32],[-.43,.40,.40],[-.22,.37,.41],[0,.42,.47],
+    [.18,.48,.50],[.32,.50,.46],[.39,.47,.41],[.45,.30,.34],[.50,.15,.23]
+  ];
+  const vertices = [], indices = [];
+  const segments = 40;
+  for (const [row, [y, width, depth]] of sections.entries()) {
+    const prev = sections[Math.max(0, row - 1)];
+    const next = sections[Math.min(sections.length - 1, row + 1)];
+    for (let col = 0; col <= segments; col++) {
+      const angle = 2 * Math.PI * col / segments;
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const nx = c / width, nz = s / depth;
+      const ny = -(nx*c*(next[1]-prev[1])+nz*s*(next[2]-prev[2]))/(next[0]-prev[0]);
+      const length = Math.hypot(nx,ny,nz);
+      vertices.push(width*c,y,depth*s,nx/length,ny/length,nz/length,col/segments,y+.5);
+      if (row && col) {
+        const d = row*(segments+1)+col, a = d-segments-2;
+        indices.push(a,d-1,d,a,d,a+1);
+      }
     }
   }
   return {vertices, indices};
@@ -95,7 +121,7 @@ function skeletonBones() {
 
 export function createHumanoidKit(renderer) {
   const round = renderer.loadMesh(sphereModel());
-  const square = renderer.loadMesh(boxModel());
+  const torso = renderer.loadMesh(torsoModel());
   let bones;
   const texture = renderer.createTexture(1, 1, new Uint8Array([255, 255, 255, 255]));
 
@@ -135,8 +161,8 @@ export function createHumanoidKit(renderer) {
     const hips = female ? .69 : .64;
 
     part([0, 1.48, 0], [hips, .42, .44], trousers);
-    part([0, 1.86, 0], [shoulders, .83, .49], cloth);
-    part([0, 1.52, .01], [hips * .94, .10, .47], [.37,.25,.18], square);
+    part([0, 1.86, 0], [shoulders, .83, .49], cloth, torso);
+    part([0, 1.52, .01], [hips * .94, .10, .47], [.37,.25,.18]);
     part([0, 2.29, 0], [.23, .32, .25], skin);
     part([0, 2.60, 0], [.51, .65, .47], skin);
     part([0, 2.46, .09], [.37, .28, .34], skin);
@@ -161,10 +187,10 @@ export function createHumanoidKit(renderer) {
         vampire ? [.69,.055,.10] : [.14,.13,.17]);
       if (vampire) {
         part([side * .055, 2.409, .26], [.025,.067,.024], [1,.97,.88]);
-        part([side * .24, 2.12, -.19], [.16,.50,.13], [.57,.095,.19], square, side*.3);
+        part([side * .24, 2.12, -.19], [.16,.50,.13], [.57,.095,.19], round, side*.3);
       }
     }
-    if (vampire) part([0, 1.32, -.28], [shoulders, 1.5,.09], [.38,.06,.145], square);
+    if (vampire) part([0, 1.32, -.28], [shoulders, 1.5,.09], [.38,.06,.145]);
     return () => pieces.forEach(piece => scene.remove(piece));
   }
 
