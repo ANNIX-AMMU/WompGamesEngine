@@ -79,3 +79,24 @@ ambient lighting, directional light color, and distance fog. Remove objects
 with `scene.remove`. Release resources when they are no longer used with
 `releaseMesh`, `releaseTexture`, or `dispose` to release everything owned
 by the renderer. Meshes and textures belong to the renderer that created them.
+
+## Create and publish a game
+
+Use the project tool with Python 3.9 or newer:
+
+```sh
+python3 tools/womp.py init my-game --title "My Womp Game"
+python3 tools/womp.py check my-game
+python3 tools/womp.py build my-game --out my-game-web
+python3 -m http.server 8000 --directory my-game-web
+```
+
+Open `http://localhost:8000`. The starter project renders at 1280 × 720 and
+includes a 3D scene, a fixed-step game loop, and arrow-key or WASD movement.
+Edit `src/game.js` for game logic, `womp.json` for the title and render
+resolution, and place game assets under `assets/`. Each project includes a
+local copy of the runtime. Export to a new directory and deploy its contents
+to a static web host.
+
+This workflow exports browser games. The separately built Vulkan DLL exposes
+a native rendering API for host applications.
