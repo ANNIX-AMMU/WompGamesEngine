@@ -40,3 +40,14 @@ python3 native/build.py --headers /path/to/Vulkan-Headers/include \
 The output includes the DLL, MinGW import library, C header, and unsigned build
 provenance with the source revision, input and output hashes, and tool versions.
 The DLL has no Vulkan loader dependency at link time.
+
+### Textured scene renderer
+
+`src/graphics.js` exposes `WompGraphics.Renderer`. Load an indexed triangle
+mesh with `loadMesh({vertices, indices})` or pass the same data as a JSON
+string. Each vertex contains position XYZ, normal XYZ and UV. Indices are
+unsigned 16-bit values. Use `createTexture` with RGBA pixels, call `begin`
+with a camera eye and target plus sky and directional light colors, then
+`draw` each mesh with its translation, scale, tint and yaw. The scene picker
+demonstrates rendering the Ember Road environments. The native Vulkan DLL
+continues to expose its cube renderer as a separate backend.
