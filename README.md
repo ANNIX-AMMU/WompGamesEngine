@@ -125,3 +125,8 @@ Create a kit with `createHumanoidKit(renderer)`, then call
 `kit.add(scene, "Vampire female", [0, 0, 0])`. The call returns a function
 that removes the character from the scene. Models are static and share mesh
 buffers within each kit.
+
+The **Human female skeleton** preset is a static, anatomy-inspired game
+model with a skull and jaw, vertebrae, rib cage, pelvis, and separate limb,
+hand, and foot bones. Inspect it using the same model viewer and orbit
+control, or add it to a scene by name with the humanoid kit.
